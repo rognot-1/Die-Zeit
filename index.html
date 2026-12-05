@@ -263,6 +263,7 @@
 
     <div id="ganzhiData" style="margin-top: 1rem; border-top: 1px solid #333; padding-top: 1rem;">
       <div class="row"><span class="label">Chinesisches Jahr</span><span class="value" id="chineseYear" style="color: var(--accent-pink); font-weight: bold;">–</span></div>
+      <div class="row"><span class="label">Monats-Gan-Zhi</span><span class="value" id="monthGanZhi" style="color: var(--accent-pink); font-weight: bold;">–</span></div>
       <div class="row"><span class="label">Tages-Gan-Zhi</span><span class="value" id="dayGanZhi" style="color: var(--accent-pink); font-weight: bold;">–</span></div>
       <div class="row"><span class="label">Stunden-Gan-Zhi</span><span class="value" id="hourGanZhi" style="color: var(--accent-pink); font-weight: bold;">–</span></div>
       
@@ -553,6 +554,19 @@
         document.getElementById('nextSolarTerm').textContent = `${nextSolarTerm.name} (${formatDate(nextSolarTerm.date)})`;
       }
 
+            // --- MONATS-GAN-ZHI (Solar-Term-basiert) ---
+      let currentJieIdx = 11; // Fallback: Xiaohan
+      for (let i = 0; i < solarTerms.length; i++) {
+        if (solarTerms[i].date <= now) currentJieIdx = i;
+        else break;
+      }
+      const jieIndex = currentJieIdx % 12;            // 0 = Lichun (Tiger-Monat)
+      const monthBranchIdx = (jieIndex + 2) % 12;     // Tiger = Branch 2
+      const monthNumber = jieIndex + 1;               // 1..12
+      const monthStemIdx = (yearStemIndex * 2 + monthNumber) % 10;
+
+      document.getElementById('monthGanZhi').textContent =
+        stems[monthStemIdx] + " / " + branches[monthBranchIdx];
       // Sternzeit
       const jd = (now.getTime() / 86400000) + 2440587.5;
       const d = jd - 2451545.0;
@@ -783,11 +797,9 @@
         // Jahr
         document.getElementById('bzYear').textContent = stems[bzYearStemIdx] + " / " + branches[bzYearBranchIdx];
         
-        // Monat
-        let monthBranchIndex = (month + 1) % 12; 
-        const bzMonthStem = stems[(bzYearStemIdx * 2 + month) % 10];
-        const bzMonthBranch = branches[monthBranchIndex];
-        document.getElementById('bzMonth').textContent = bzMonthStem + " / " + bzMonthBranch;
+        // Monat (Solar-Term-basiert, konsistent mit Ganzhi-Block)
+        document.getElementById('bzMonth').textContent =
+          stems[monthStemIdx] + " / " + branches[monthBranchIdx];
 
         // Tag
         document.getElementById('bzDay').textContent = stems[dayStemIndex] + " / " + branches[dayBranchIndex];
