@@ -311,6 +311,36 @@
         <div class="bazi-row"><span class="bazi-label">In der Stunde:</span> <span class="bazi-hidden" id="bzHiddenHour">–</span></div>
       </div>
     </div>
+        <!-- KONSTITUTIONSTYP (TENDENZ) -->
+    <div id="constitutionData" style="background: #1a2a1a; padding: 1rem; border-radius: 6px; margin-top: 1rem; border: 1px solid #8bc34a; display: none;">
+      <div style="color: #8bc34a; font-weight: bold; margin-bottom: 0.5rem; text-align: center; font-size: 0.9rem;">🧬 Konstitutionstyp (Tendenz)</div>
+
+      <div class="vessel-row">
+        <span class="vessel-label">Dominantes Element (Jahr):</span>
+        <span class="vessel-value" id="conYearElement" style="color: #aed581;">–</span>
+      </div>
+      <div class="vessel-row">
+        <span class="vessel-label">Saison-Element (Monat):</span>
+        <span class="vessel-value" id="conMonthElement" style="color: #aed581;">–</span>
+      </div>
+      <div class="vessel-row">
+        <span class="vessel-label">Tages-Fokus:</span>
+        <span class="vessel-value" id="conDayFocus" style="color: #aed581;">–</span>
+      </div>
+      <div class="vessel-row">
+        <span class="vessel-label">Typ-Tendenz:</span>
+        <span class="vessel-value" id="conType" style="color: #ffaa00;">–</span>
+      </div>
+
+      <div style="margin-top: 0.8rem; border-top: 1px dashed #555; padding-top: 0.5rem;">
+        <div style="color: #8bc34a; font-size: 0.8rem; margin-bottom: 0.3rem;">Mögliche Ankerpunkte (nicht gewichten):</div>
+        <div id="conAnchors" style="font-size: 0.8rem; color: #ccc; line-height: 1.5;">–</div>
+      </div>
+
+      <div style="margin-top: 0.5rem; font-size: 0.7rem; color: #666; font-style: italic;">
+        Tendenz aus Geburts-Gan-Zhi. Ersetzt keine Anamnese oder Musterfindung.
+      </div>
+    </div>
   </div>
 
   <!-- FOOTER -->
@@ -833,9 +863,54 @@
         document.getElementById('bzHiddenMonth').textContent = hiddenMonth;
         document.getElementById('bzHiddenDay').textContent = hiddenDay;
         document.getElementById('bzHiddenHour').textContent = hiddenHour;
+        // --- KONSTITUTIONSTYP (TENDENZ) ---
+        const conData = document.getElementById('constitutionData');
+        conData.style.display = 'block';
 
+        // Element-Zuordnung aus den Indizes
+        const elementNames = ["Holz", "Feuer", "Erde", "Metall", "Wasser"];
+        const elementOfStem = (idx) => elementNames[Math.floor(idx / 2)];
+
+        const yearElem = elementOfStem(yearStemIndex);
+        const monthElem = elementOfStem(monthStemIdx);
+        const dayElem = elementOfStem(dayStemIndex);
+
+        document.getElementById('conYearElement').textContent = yearElem;
+        document.getElementById('conMonthElement').textContent = monthElem;
+
+        // Tages-Fokus aus dem Tages-Stamm (bereits vorhanden)
+        const dayFocusMap = {
+          "Holz": "Leber / Gallenblase (Bewegung, freier Fluss)",
+          "Feuer": "Herz / Dünndarm (Freude, Klarheit)",
+          "Erde": "Milz / Magen (Nähren, Zentrierung)",
+          "Metall": "Lunge / Dickdarm (Loslassen, Struktur)",
+          "Wasser": "Niere / Blase (Wille, Rückzug)"
+        };
+        document.getElementById('conDayFocus').textContent = dayFocusMap[dayElem] || "–";
+
+        // Typ-Tendenz: Jahres-Element als Haupttyp (klassische Näherung)
+        const typeDescriptions = {
+          "Holz": "Holz-Typ (Tendenz zu Leber-Stagnation, Planung, Anspannung)",
+          "Feuer": "Feuer-Typ (Tendenz zu Yin-Mangel/Hitze, Begeisterung, Unruhe)",
+          "Erde": "Erde-Typ (Tendenz zu Milz-Schwäche, Fürsorge, Grübeln)",
+          "Metall": "Metall-Typ (Tendenz zu Lungen-Trockenheit, Präzision, Rückzug)",
+          "Wasser": "Wasser-Typ (Tendenz zu Nieren-Schwäche, Tiefe, Vorsicht)"
+        };
+        document.getElementById('conType').textContent = typeDescriptions[yearElem] || "–";
+
+        // Ankerpunkte: kurze, nicht-gewertete Hinweise
+        const anchorMap = {
+          "Holz": ["Stress -> Leber frei halten", "Bewegung als Ausgleich", "Saueres in Maßen"],
+          "Feuer": ["Hitze-Zeichen beobachten", "Schlaf als Yin-Schutz", "Bitteres in Maßen"],
+          "Erde": ["Regelmäßige Mahlzeiten", "Sorge -> Milz beachten", "Süßes in Maßen"],
+          "Metall": ["Atmung / Haut beobachten", "Trauer -> Loslassen", "Scharfes in Maßen"],
+          "Wasser": ["Erschöpfung -> Niere schonen", "Wärme / Ruhe als Ausgleich", "Salziges in Maßen"]
+        };
+        const anchors = anchorMap[yearElem] || [];
+        document.getElementById('conAnchors').innerHTML = anchors.map(a => "• " + a).join("<br>");
       } else {
         document.getElementById('baZiData').style.display = 'none';
+        document.getElementById('constitutionData').style.display = 'none';
       }
 
       if (isTimeTravel) {
