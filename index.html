@@ -271,6 +271,10 @@
         <span class="label" style="color: var(--accent-pink);">Punkt des Tages (Stamm)</span>
         <span class="value" id="dailyPoint" style="color: var(--accent-blue); font-weight: bold;">–</span>
       </div>
+        <div class="row" style="background: #1a2a1a; padding: 0.5rem; border-radius: 4px; margin-top: 0.3rem;">
+        <span class="label" style="color: #aed581;">Heutiger Therapiepunkt (immer heute)</span>
+        <span class="value" id="todayPoint" style="color: #aed581; font-weight: bold;">–</span>
+      </div>
       <div class="row" style="background: #1a3a3a; padding: 0.5rem; border-radius: 4px; margin-top: 0.3rem;">
         <span class="label" style="color: var(--accent-blue);">Zi Wu Liu Zhu (Na Zi)</span>
         <span class="value" id="ziWuPoint" style="color: var(--accent-blue); font-weight: bold;">–</span>
@@ -729,7 +733,16 @@
         "Dü 1 (Shaoze)", "Bl 67 (Zhiyin)", "Ni 1 (Yongquan)", "Pe 9 (Zhongchong)", "3E 1 (Guanchong)"
       ];
       document.getElementById('dailyPoint').textContent = dailyPointsMatrix[dayStemIndex];
+      document.getElementById('dailyPoint').textContent = dailyPointsMatrix[dayStemIndex];
 
+      // --- HEUTIGER THERAPIEPUNKT (immer aktuelles Datum, unabhängig vom Zeitreise-Modus) ---
+      (function() {
+        const realNow = new Date();
+        const daysSince1900Today = Math.floor((realNow.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
+        const todayStemIndex = (daysSince1900Today + 0) % 10;
+        document.getElementById('todayPoint').textContent = dailyPointsMatrix[todayStemIndex];
+      })();
+      
       // --- ZI WU LIU ZHU ---
       const ziWuMatrix = [
         ["Lu 11 (Shaoshang)", "Lu 10 (Yuji)", "Lu 9 (Taiyuan)", "Lu 8 (Jingqu)", "Lu 5 (Chize)"],
