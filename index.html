@@ -529,11 +529,10 @@
       if (now > solarTerms[11].date) {
         solarTerms = solarTerms.concat(getSolarTerms(currentYear + 1));
       }
-      
+      solarTerms.sort((a, b) => a.date - b.date);
+
       let currentTcmMonth = "";
       let nextSolarTerm = null;
-      
-      solarTerms.sort((a, b) => a.date - b.date);
 
       for (let i = 0; i < solarTerms.length; i++) {
         if (solarTerms[i].date > now) {
@@ -554,19 +553,6 @@
         document.getElementById('nextSolarTerm').textContent = `${nextSolarTerm.name} (${formatDate(nextSolarTerm.date)})`;
       }
 
-            // --- MONATS-GAN-ZHI (Solar-Term-basiert) ---
-      let currentJieIdx = 11; // Fallback: Xiaohan
-      for (let i = 0; i < solarTerms.length; i++) {
-        if (solarTerms[i].date <= now) currentJieIdx = i;
-        else break;
-      }
-      const jieIndex = currentJieIdx % 12;            // 0 = Lichun (Tiger-Monat)
-      const monthBranchIdx = (jieIndex + 2) % 12;     // Tiger = Branch 2
-      const monthNumber = jieIndex + 1;               // 1..12
-      const monthStemIdx = (yearStemIndex * 2 + monthNumber) % 10;
-
-      document.getElementById('monthGanZhi').textContent =
-        stems[monthStemIdx] + " / " + branches[monthBranchIdx];
       // Sternzeit
       const jd = (now.getTime() / 86400000) + 2440587.5;
       const d = jd - 2451545.0;
@@ -627,6 +613,22 @@
       else yearElement = "Wasser";
       document.getElementById('yearElement').textContent = yearElement + "-Jahr";
 
+      // --- MONATS-GAN-ZHI (Solar-Term-basiert) ---
+      const jieIndexInTerms = (function() {
+        let idx = 11;
+        for (let i = 0; i < solarTerms.length; i++) {
+          if (solarTerms[i].date <= now) idx = i;
+          else break;
+        }
+        return idx;
+      })();
+      const jieIndex = jieIndexInTerms % 12;
+      const monthBranchIdx = (jieIndex + 2) % 12;
+      const monthNumber = jieIndex + 1;
+      const monthStemIdx = (yearStemIndex * 2 + monthNumber) % 10;
+
+      document.getElementById('monthGanZhi').textContent = stems[monthStemIdx] + " / " + branches[monthBranchIdx];
+
       const daysSince1900 = Math.floor((now.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
       const dayStemIndex = (daysSince1900 + 0) % 10;
       const dayBranchIndex = (daysSince1900 + 10) % 12;
@@ -652,8 +654,8 @@
 
       // --- MONDPHASE FÜR DIE THERAPIE ---
       const moonIllum = SunCalc.getMoonIllumination(now);
-      const moonAge = (moonIllum.phase * 29.53059).toFixed(1); // Mondalter in Tagen
-      const phaseValue = moonIllum.phase; // 0 bis 1
+      const moonAge = (moonIllum.phase * 29.53059).toFixed(1);
+      const phaseValue = moonIllum.phase;
 
       let therapyMoonPhase = "";
       let therapyMoonAdvice = "";
@@ -691,14 +693,14 @@
       document.getElementById('therapyMoonAge').textContent = moonAge + " Tage";
       document.getElementById('therapyMoonAdvice').textContent = therapyMoonAdvice;
 
-      // --- KORREKTUR 1: PUNKT DES TAGES ---
+      // --- PUNKT DES TAGES ---
       const dailyPointsMatrix = [
         "Lu 11 (Shaoshang)", "Di 1 (Shangyang)", "Ma 45 (Lidui)", "Mi 1 (Yinbai)", "He 9 (Shaochong)",
         "Dü 1 (Shaoze)", "Bl 67 (Zhiyin)", "Ni 1 (Yongquan)", "Pe 9 (Zhongchong)", "3E 1 (Guanchong)"
       ];
       document.getElementById('dailyPoint').textContent = dailyPointsMatrix[dayStemIndex];
 
-      // --- KORREKTUR 2: ZI WU LIU ZHU ---
+      // --- ZI WU LIU ZHU ---
       const ziWuMatrix = [
         ["Lu 11 (Shaoshang)", "Lu 10 (Yuji)", "Lu 9 (Taiyuan)", "Lu 8 (Jingqu)", "Lu 5 (Chize)"],
         ["Di 1 (Shangyang)", "Di 2 (Erjian)", "Di 3 (Sanjian)", "Di 5 (Yangxi)", "Di 11 (Quchi)"],
@@ -724,7 +726,7 @@
       ];
       document.getElementById('heavenlyStarText').textContent = heavenlyStars[dayStemIndex];
 
-      // --- KORREKTUR 3: ACHT GEFÄSSE (FESTE PAARE) ---
+      // --- ACHT GEFÄSSE (FESTE PAARE) ---
       const lingGuiMatrix = [
         ["Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41", "Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3", "Pe 6 (Yin Wei) & Sj 5", "Lu 7 (Ren Mai) & Ni 6", "Ni 6 (Yin Qiao) & Lu 7", "Mi 4 (Chong Mai) & Pe 6", "Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41"],
         ["Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3", "Pe 6 (Yin Wei) & Sj 5", "Lu 7 (Ren Mai) & Ni 6", "Ni 6 (Yin Qiao) & Lu 7", "Mi 4 (Chong Mai) & Pe 6", "Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41", "Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3"],
@@ -798,8 +800,7 @@
         document.getElementById('bzYear').textContent = stems[bzYearStemIdx] + " / " + branches[bzYearBranchIdx];
         
         // Monat (Solar-Term-basiert, konsistent mit Ganzhi-Block)
-        document.getElementById('bzMonth').textContent =
-          stems[monthStemIdx] + " / " + branches[monthBranchIdx];
+        document.getElementById('bzMonth').textContent = stems[monthStemIdx] + " / " + branches[monthBranchIdx];
 
         // Tag
         document.getElementById('bzDay').textContent = stems[dayStemIndex] + " / " + branches[dayBranchIndex];
@@ -824,7 +825,7 @@
         ];
 
         const hiddenYear = hiddenStemsMatrix[bzYearBranchIdx].join(", ");
-        const hiddenMonth = hiddenStemsMatrix[monthBranchIndex].join(", ");
+        const hiddenMonth = hiddenStemsMatrix[monthBranchIdx].join(", ");
         const hiddenDay = hiddenStemsMatrix[dayBranchIndex].join(", ");
         const hiddenHour = hiddenStemsMatrix[hourBranchIndex].join(", ");
 
