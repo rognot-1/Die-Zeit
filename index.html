@@ -199,6 +199,10 @@
         <span class="vessel-label">Öffnung & Kopplung (Paar):</span>
         <span class="vessel-value" id="vesselOpeningPoint">–</span>
       </div>
+        <div class="vessel-row" style="margin-top: 0.5rem; border-top: 1px dashed #555; padding-top: 0.5rem;">
+        <span class="vessel-label" style="color: #aed581;">Heute (aktueller Tag):</span>
+        <span class="vessel-value" id="todayVessel" style="color: #aed581;">–</span>
+      </div>
     </div>
 
     <div id="solarTermData" class="solar-term-box">
@@ -278,6 +282,10 @@
       <div class="row" style="background: #1a3a3a; padding: 0.5rem; border-radius: 4px; margin-top: 0.3rem;">
         <span class="label" style="color: var(--accent-blue);">Zi Wu Liu Zhu (Na Zi)</span>
         <span class="value" id="ziWuPoint" style="color: var(--accent-blue); font-weight: bold;">–</span>
+      </div>
+      <div class="row" style="background: #1a2a1a; padding: 0.5rem; border-radius: 4px; margin-top: 0.3rem;">
+        <span class="label" style="color: #aed581;">Heutiges Zi Wu Liu Zhu</span>
+        <span class="value" id="todayZiWu" style="color: #aed581; font-weight: bold;">–</span>
       </div>
       <div class="row" style="margin-top: 0.3rem;">
         <span class="label">Geöffneter Punkt (Na Zi)</span>
@@ -741,6 +749,60 @@
         const daysSince1900Today = Math.floor((realNow.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
         const todayStemIndex = (daysSince1900Today + 0) % 10;
         document.getElementById('todayPoint').textContent = dailyPointsMatrix[todayStemIndex];
+      })();
+            // --- HEUTIGES ZI WU LIU ZHU (immer aktuell) ---
+      (function() {
+        const realNow = new Date();
+        const daysSince1900Today = Math.floor((realNow.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
+        const todayStemIndex = (daysSince1900Today + 0) % 10;
+
+        const timesToday = SunCalc.getTimes(realNow, lat, lng);
+        const solarNoonToday = timesToday.solarNoon;
+        const trueSolarTimeToday = new Date(realNow.getTime() + (12 * 60 * 60 * 1000) - (solarNoonToday.getHours() * 60 * 60 * 1000 + solarNoonToday.getMinutes() * 60 * 1000));
+        const trueHourToday = parseInt(trueSolarTimeToday.toLocaleTimeString('de-CH', { hour: '2-digit', hour12: false }));
+        let hourBranchToday = Math.floor((trueHourToday + 1) / 2) % 12;
+        if (trueHourToday === 23) hourBranchToday = 0;
+
+        const ziWuMatrixToday = [
+          ["Lu 11 (Shaoshang)", "Lu 10 (Yuji)", "Lu 9 (Taiyuan)", "Lu 8 (Jingqu)", "Lu 5 (Chize)"],
+          ["Di 1 (Shangyang)", "Di 2 (Erjian)", "Di 3 (Sanjian)", "Di 5 (Yangxi)", "Di 11 (Quchi)"],
+          ["Ma 45 (Lidui)", "Ma 44 (Neiting)", "Ma 43 (Xiangu)", "Ma 41 (Jiexi)", "Ma 36 (Zusanli)"],
+          ["Mi 1 (Yinbai)", "Mi 2 (Taibai)", "Mi 3 (Taibai)", "Mi 5 (Shangqiu)", "Mi 9 (Yinlingquan)"],
+          ["He 9 (Shaochong)", "He 8 (Shaofu)", "He 7 (Shenmen)", "He 4 (Lingdao)", "He 3 (Shaohai)"],
+          ["Dü 1 (Shaoze)", "Dü 2 (Qiangu)", "Dü 3 (Houxi)", "Dü 5 (Yanggu)", "Dü 8 (Xiaohai)"],
+          ["Bl 67 (Zhiyin)", "Bl 66 (Zutonggu)", "Bl 65 (Shugu)", "Bl 60 (Kunlun)", "Bl 40 (Weizhong)"],
+          ["Ni 1 (Yongquan)", "Ni 2 (Rangu)", "Ni 3 (Taixi)", "Ni 7 (Fuliu)", "Ni 10 (Yingu)"],
+          ["Pe 9 (Zhongchong)", "Pe 8 (Laogong)", "Pe 7 (Daling)", "Pe 5 (Jianshi)", "Pe 3 (Quze)"],
+          ["3E 1 (Guanchong)", "3E 2 (Yemen)", "3E 3 (Zhongzhu)", "3E 6 (Zhigou)", "3E 10 (Tianjing)"]
+        ];
+        document.getElementById('todayZiWu').textContent = ziWuMatrixToday[todayStemIndex][hourBranchToday % 5];
+      })();
+
+      // --- HEUTIGE ACHT GEFÄSSE (immer aktuell) ---
+      (function() {
+        const realNow = new Date();
+        const daysSince1900Today = Math.floor((realNow.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
+        const dayIn60CycleToday = (daysSince1900Today + 10) % 60;
+        const cycleIndexToday = dayIn60CycleToday % 10;
+
+        const lingGuiMatrixToday = [
+          ["Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41", "Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3", "Pe 6 (Yin Wei) & Sj 5", "Lu 7 (Ren Mai) & Ni 6", "Ni 6 (Yin Qiao) & Lu 7", "Mi 4 (Chong Mai) & Pe 6", "Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41"],
+          ["Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3", "Pe 6 (Yin Wei) & Sj 5", "Lu 7 (Ren Mai) & Ni 6", "Ni 6 (Yin Qiao) & Lu 7", "Mi 4 (Chong Mai) & Pe 6", "Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41", "Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3"],
+          ["Pe 6 (Yin Wei) & Sj 5", "Lu 7 (Ren Mai) & Ni 6", "Ni 6 (Yin Qiao) & Lu 7", "Mi 4 (Chong Mai) & Pe 6", "Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41", "Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3", "Pe 6 (Yin Wei) & Sj 5", "Lu 7 (Ren Mai) & Ni 6"],
+          ["Ni 6 (Yin Qiao) & Lu 7", "Mi 4 (Chong Mai) & Pe 6", "Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41", "Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3", "Pe 6 (Yin Wei) & Sj 5", "Lu 7 (Ren Mai) & Ni 6", "Ni 6 (Yin Qiao) & Lu 7", "Mi 4 (Chong Mai) & Pe 6"],
+          ["Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41", "Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3", "Pe 6 (Yin Wei) & Sj 5", "Lu 7 (Ren Mai) & Ni 6", "Ni 6 (Yin Qiao) & Lu 7", "Mi 4 (Chong Mai) & Pe 6", "Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41"],
+          ["Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3", "Pe 6 (Yin Wei) & Sj 5", "Lu 7 (Ren Mai) & Ni 6", "Ni 6 (Yin Qiao) & Lu 7", "Mi 4 (Chong Mai) & Pe 6", "Gb 41 (Dai Mai) & Sj 5", "3E 5 (Yang Wei) & Gb 41", "Dü 3 (Du Mai) & Bl 62", "Bl 62 (Yang Qiao) & Dü 3"]
+        ];
+
+        let matrixRowToday = 0;
+        if (dayIn60CycleToday < 10) matrixRowToday = 0;
+        else if (dayIn60CycleToday < 20) matrixRowToday = 1;
+        else if (dayIn60CycleToday < 30) matrixRowToday = 2;
+        else if (dayIn60CycleToday < 40) matrixRowToday = 3;
+        else if (dayIn60CycleToday < 50) matrixRowToday = 4;
+        else matrixRowToday = 5;
+
+        document.getElementById('todayVessel').textContent = lingGuiMatrixToday[matrixRowToday][cycleIndexToday];
       })();
       
       // --- ZI WU LIU ZHU ---
