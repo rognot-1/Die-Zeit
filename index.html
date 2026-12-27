@@ -415,6 +415,7 @@ function updatePlanets(dateObj) {
     const el = document.getElementById(key);
     if (!el) return;
     try {
+      console.log('updatePlanets dateObj:', dateObj);
       const geoVector = Astronomy.GeoVector(body, dateObj, true);
 const ecliptic = Astronomy.Ecliptic(geoVector);
 const deg = ecliptic.elon;
