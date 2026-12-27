@@ -164,9 +164,13 @@
 
     <div id="planetData">
       <div class="row"><span class="label">Jupiter</span><span class="value" id="planetJupiter">–</span></div>
+      <div class="row"><span class="label" style="font-size:0.75rem; padding-left:1rem;">↳ RA / Dec</span><span class="value" id="planetJupiterRaDec" style="font-size:0.75rem;">–</span></div>
       <div class="row"><span class="label">Saturn</span><span class="value" id="planetSaturn">–</span></div>
-      <div class="row"><span class="label">Mars</span><span class="value" id="planetMars">–</span></div>
+      <div class="row"><span class="label" style="font-size:0.75rem; padding-left:1rem;">↳ RA / Dec</span><span class="value" id="planetSaturnRaDec" style="font-size:0.75rem;">–</span></div>
+     <div class="row"><span class="label">Mars</span><span class="value" id="planetMars">–</span></div>
+      <div class="row"><span class="label" style="font-size:0.75rem; padding-left:1rem;">↳ RA / Dec</span><span class="value" id="planetMarsRaDec" style="font-size:0.75rem;">–</span></div>
       <div class="row"><span class="label">Venus</span><span class="value" id="planetVenus">–</span></div>
+      <div class="row"><span class="label" style="font-size:0.75rem; padding-left:1rem;">↳ RA / Dec</span><span class="value" id="planetVenusRaDec" style="font-size:0.75rem;">–</span></div>
     </div>
   </div>
 
@@ -419,6 +423,21 @@ function updatePlanets(dateObj) {
       const geoVector = Astronomy.GeoVector(body, dateObj, true);
 const ecliptic = Astronomy.Ecliptic(geoVector);
 const deg = ecliptic.elon;
+      const observer = new Astronomy.Observer(lat, lng, 0);
+const equator = Astronomy.Equator(body, dateObj, observer, true, true);
+const raHours = equator.ra;
+const raH = Math.floor(raHours);
+const raM = Math.floor((raHours - raH) * 60);
+const raS = Math.round(((raHours - raH) * 60 - raM) * 60);
+const dec = equator.dec;
+const decSign = dec >= 0 ? '+' : '−';
+const decAbs = Math.abs(dec);
+const decD = Math.floor(decAbs);
+const decM = Math.round((decAbs - decD) * 60);
+const raDecEl = document.getElementById(key + 'RaDec');
+if (raDecEl) {
+  raDecEl.textContent = `${raH}h ${raM}m ${raS}s / ${decSign}${decD}° ${decM}′`;
+}
       const signIndex = Math.floor(deg / 30) % 12;
       const degInSign = (deg % 30).toFixed(1);
       el.textContent = `${signs[signIndex]} ${degInSign}°`;
