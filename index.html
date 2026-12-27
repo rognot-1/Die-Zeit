@@ -373,7 +373,6 @@
     let locationName = "Mellingen, CH";
     let targetDate = new Date(); 
     let isTimeTravel = false;
-    if (!isTimeTravel) updatePlanets(now);
 
     function calculateAndDisplay(dateObj) {
       const times = SunCalc.getTimes(dateObj, lat, lng);
