@@ -640,22 +640,6 @@ const deg = ecliptic.elon;
       const plantDays = ["Wurzeltag (Feuer)", "Wurzeltag (Erde)", "Blütentag (Luft)", "Blattag (Wasser)", "Fruchttag (Feuer)", "Wurzeltag (Erde)", "Blütentag (Luft)", "Blattag (Wasser)", "Fruchttag (Feuer)", "Wurzeltag (Erde)", "Blütentag (Luft)", "Blattag (Wasser)"];
       document.getElementById('farmerDay').textContent = plantDays[zodiacIndex];
 
-      // Planeten
-      const planets = {
-        'planetJupiter': { period: 11.86, offset: 0.5 },
-        'planetSaturn': { period: 29.46, offset: 1.2 },
-        'planetMars': { period: 1.88, offset: 3.4 },
-        'planetVenus': { period: 0.62, offset: 2.1 }
-      };
-      const signs = ["Widder", "Stier", "Zwillinge", "Krebs", "Löwe", "Jungfrau", "Waage", "Skorpion", "Schütze", "Steinbock", "Wassermann", "Fische"];
-      const yearsSince2000 = d / 365.25;
-      for (const [id, data] of Object.entries(planets)) {
-        let angle = ((yearsSince2000 / data.period) * 360 + (data.offset * 30)) % 360;
-        if (angle < 0) angle += 360;
-        const signIndex = Math.floor(angle / 30);
-        document.getElementById(id).textContent = signs[signIndex];
-      }
-
       // Chinesischer Kalender
       const stems = ["Jia (Holz)", "Yi (Holz)", "Bing (Feuer)", "Ding (Feuer)", "Wu (Erde)", "Ji (Erde)", "Geng (Metall)", "Xin (Metall)", "Ren (Wasser)", "Gui (Wasser)"];
       const branches = ["Zi (Ratte)", "Chou (Ochse)", "Yin (Tiger)", "Mao (Hase)", "Chen (Drache)", "Si (Schlange)", "Wu (Pferd)", "Wei (Ziege)", "Shen (Affe)", "You (Hahn)", "Xu (Hund)", "Hai (Schwein)"];
