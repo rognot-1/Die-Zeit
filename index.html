@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Zeitmesser – Die-Zeit</title>
   <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
   <style>
     :root {
       --bg-color: #121220;
@@ -399,9 +400,31 @@
       const phasePercent = Math.round(moonIllum.fraction * 100);
       document.getElementById('moonPhase').textContent = `${phasePercent}% beleuchtet`;
       document.getElementById('moonrise').textContent = formatTime(moonTimes.rise);
-      document.getElementById('moonset').textContent = formatTime(moonTimes.set);
+document.getElementById('moonset').textContent = formatTime(moonTimes.set);
+  updatePlanets(dateObj);
+}
+function updatePlanets(dateObj) {
+  const bodies = [
+    { key: 'planetJupiter', body: Astronomy.Body.Jupiter },
+    { key: 'planetSaturn',  body: Astronomy.Body.Saturn  },
+    { key: 'planetMars',    body: Astronomy.Body.Mars    },
+    { key: 'planetVenus',   body: Astronomy.Body.Venus   }
+  ];
+  const signs = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+  bodies.forEach(({ key, body }) => {
+    const el = document.getElementById(key);
+    if (!el) return;
+    try {
+      const lon = Astronomy.EclipticLongitude(body, dateObj);
+      const deg = lon * 180 / Math.PI;
+      const signIndex = Math.floor(deg / 30) % 12;
+      const degInSign = (deg % 30).toFixed(1);
+      el.textContent = `${signs[signIndex]} ${degInSign}°`;
+    } catch (e) {
+      el.textContent = '–';
     }
-
+  });
+}
     function getSeasonEvents(year) {
       return [
         { name: "Frühlings-Äquinoktium", date: new Date(year, 2, 20, 10, 0) },
@@ -433,7 +456,7 @@
       
       document.getElementById('liveClock').textContent = now.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/Zurich' });
       document.getElementById('liveDate').textContent = now.toLocaleDateString('de-CH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Europe/Zurich' });
-
+      if (!isTimeTravel) updatePlanets(now);
       const times = SunCalc.getTimes(now, lat, lng);
       const solarNoon = times.solarNoon;
       const trueSolarTime = new Date(now.getTime() + (12 * 60 * 60 * 1000) - (solarNoon.getHours() * 60 * 60 * 1000 + solarNoon.getMinutes() * 60 * 1000));
