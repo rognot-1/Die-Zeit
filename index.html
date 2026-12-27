@@ -415,8 +415,9 @@ function updatePlanets(dateObj) {
     const el = document.getElementById(key);
     if (!el) return;
     try {
-      const lon = Astronomy.EclipticLongitude(body, dateObj);
-      const deg = lon * 180 / Math.PI;
+      const geoVector = Astronomy.GeoVector(body, dateObj, true);
+const ecliptic = Astronomy.Ecliptic(geoVector);
+const deg = ecliptic.elon;
       const signIndex = Math.floor(deg / 30) % 12;
       const degInSign = (deg % 30).toFixed(1);
       el.textContent = `${signs[signIndex]} ${degInSign}°`;
